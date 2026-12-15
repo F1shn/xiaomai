@@ -4,7 +4,21 @@ import { get } from './core.js';
 export const state = {
   user: null,
   stats: null,
+  marketUnread: 0,   // 旧物交易未读消息数
+  notices: [],        // 交易消息通知缓存
 };
+
+/** 拉取交易消息通知，更新未读数（静默失败） */
+export async function refreshNotices() {
+  if (!state.user) { state.marketUnread = 0; state.notices = []; return; }
+  try {
+    const r = await get('/market/notifications');
+    state.notices = r.notices || [];
+    state.marketUnread = r.unreadTotal || 0;
+  } catch {
+    // 未登录或接口异常时保持原值
+  }
+}
 
 export async function loadSession() {
   try {

@@ -1,15 +1,15 @@
 import { art } from './art.js';
 import {
   $, api, get, post, esc, h, icon, navigate, render, route, toast,
-  currentPath, openModal, closeModal, initials,
+  currentPath, openModal, closeModal, initials, fromNow,
 } from './core.js';
-import { state, loadSession, roleLabel, isStaff } from './store.js';
+import { state, loadSession, roleLabel, isStaff, refreshNotices } from './store.js';
 
 /* ============================================================
    导航定义
    ============================================================ */
 const mainPages = [
-  ['dashboard','首页','首页'], ['hall','办事大厅','办事'], ['campus','校园地图','地图'],
+  ['dashboard','首页','首页'], ['hall','办事大厅','办事'], ['market','旧物交易','闲鱼'], ['forum','校园论坛','论坛'], ['campus','校园地图','地图'],
   ['agents','智能问答','问答'], ['tickets','我的工单','工单'], ['kb','知识库','知识库'],
 ];
 const morePages = [['contest','大赛专区'],['about','关于校脉']];
@@ -19,7 +19,7 @@ export function renderNav() {
   const more = [...morePages];
   if (isStaff()) more.push(['admin','运营后台']);
   const item = ([key,label,short]) => `<a class="nav-item" data-path="/${key}" href="#/${key}">
-    ${art(key === 'agents' ? 'campus-star' : key)}<span>${label}</span><small>${short || label}</small>
+    ${art(key === 'agents' ? 'campus-star' : key === 'market' ? 'shelf' : key === 'forum' ? 'cap' : key)}<span>${label}</span><small>${short || label}</small>
     ${key === 'tickets' && pending ? `<em>${Number(pending)}</em>` : ''}</a>`;
   $('#nav').innerHTML = mainPages.map(item).join('') + `
     <details class="nav-more"><summary>更多 ${icon('chevronDown',14)}</summary>
@@ -47,7 +47,11 @@ export function renderTopbar() {
     right.append(h('a', { class: 'btn btn--primary btn--sm', href: '#/login', text: '登录' }));
     return;
   }
-  const bell = h('button', { class: 'icon-btn', 'aria-label': '通知', html: icon('bell', 22), onclick: showNotices });
+  const bell = h('button', { class: 'icon-btn notice-bell', 'aria-label': '通知', html: icon('bell', 22), onclick: showNotices });
+  if (state.marketUnread > 0) {
+    const dot = h('span', { class: 'notice-dot', text: state.marketUnread > 99 ? '99+' : String(state.marketUnread) });
+    bell.append(dot);
+  }
   const chip = h('button', { class: 'user-chip', type: 'button' });
   chip.append(h('div', { class: 'avatar', text: initials(state.user.name) }));
   const meta = h('div', { class: 'user-chip__meta' });
@@ -58,24 +62,67 @@ export function renderTopbar() {
   right.append(bell, chip);
 }
 
-function showNotices() {
-  const notices = [
+async function showNotices() {
+  // 拉取最新交易消息通知
+  await refreshNotices();
+  const body = h('div', { class: 'notice-list' });
+
+  // —— 交易消息（买卖沟通）——
+  const trade = state.notices || [];
+  const secTrade = h('div', { class: 'notice-sec' });
+  secTrade.innerHTML = `<div class="notice-sec__title">${icon('chat', 14)} 交易消息
+    <span class="notice-sec__count">${trade.length}</span></div>`;
+  if (trade.length) {
+    trade.forEach((n) => {
+      const row = h('div', { class: `notice-item ${n.unread ? 'is-unread' : ''}` });
+      const preview = n.last_content || '暂无消息，点进去打个招呼吧';
+      const who = n.mineLast ? '我' : n.partner_name;
+      row.innerHTML = `
+        <img class="notice-item__img" src="${esc(n.item_image)}" alt="" />
+        <div class="notice-item__main">
+          <div class="notice-item__top">
+            <b>${esc(n.item_title)}</b>
+            ${n.unread ? `<em class="notice-item__badge">${n.unread}</em>` : ''}
+          </div>
+          <div class="notice-item__sub">与${esc(n.partner_name)}（${esc(n.partner_view)}）· ${esc(n.mineLast ? '我' : n.partner_name)}：${esc(preview)}</div>
+          <div class="notice-item__time">${esc(fromNow ? fromNow(n.last_at) : n.last_at)}</div>
+        </div>`;
+      row.addEventListener('click', () => {
+        closeModal();
+        navigate(`/market/chat/${n.chat_id}`);
+      });
+      secTrade.append(row);
+    });
+  } else {
+    secTrade.append(h('div', { class: 'notice-empty', html: `${icon('chat', 22)}<span>暂无交易消息，去旧物交易逛逛吧</span>` }));
+  }
+  body.append(secTrade);
+
+  // —— 系统通知 ——
+  const sysNotices = [
     { t: '期末考试安排已发布', d: '考试周 1 月 5 日至 16 日，12 月 20 日起可查询考场', tag: '教务' },
     { t: '冬季宿舍安全大检查', d: '12 月 15 日至 20 日，请提前自查违规电器', tag: '后勤' },
     { t: '寒假实习双选会报名开启', d: '1 月 8 日举办，62 家企业参会', tag: '就业' },
   ];
-  const body = h('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px' } });
-  notices.forEach((n) => {
-    const row = h('div', { class: 'mat', style: { cursor: 'pointer' } });
-    row.innerHTML = `${icon('bell', 15)}<div><b>${esc(n.t)}</b><span>${esc(n.d)}</span></div>
-      <span class="chip chip--outline" style="margin-left:auto">${esc(n.tag)}</span>`;
+  const secSys = h('div', { class: 'notice-sec' });
+  secSys.innerHTML = `<div class="notice-sec__title">${icon('bell', 14)} 系统通知
+    <span class="notice-sec__count">${sysNotices.length}</span></div>`;
+  sysNotices.forEach((n) => {
+    const row = h('div', { class: 'notice-item' });
+    row.innerHTML = `${icon('bell', 16)}<div class="notice-item__main">
+        <div class="notice-item__top"><b>${esc(n.t)}</b></div>
+        <div class="notice-item__sub">${esc(n.d)}</div>
+      </div><span class="chip chip--outline">${esc(n.tag)}</span>`;
     row.addEventListener('click', () => { closeModal(); navigate('/kb'); });
-    body.append(row);
+    secSys.append(row);
   });
+  body.append(secSys);
+
   openModal({
     title: '通知提醒',
-    subtitle: '来自教务处、后勤服务中心与就业指导中心',
+    subtitle: state.marketUnread ? `有 ${state.marketUnread} 条交易消息未读` : '交易消息与校园通知',
     body,
+    wide: true,
     footer: h('button', { class: 'btn', text: '关闭', onclick: closeModal }),
   });
 }
@@ -204,7 +251,7 @@ export function postRender() {
    启动
    ============================================================ */
 async function bootstrap() {
-  const [dash, hall, tickets, agents, kb, contest, admin, about, auth, campus] = await Promise.all([
+  const [dash, hall, tickets, agents, kb, contest, admin, about, auth, campus, market, forum] = await Promise.all([
     import('./views/dashboard.js'),
     import('./views/hall.js'),
     import('./views/tickets.js'),
@@ -215,6 +262,8 @@ async function bootstrap() {
     import('./views/about.js'),
     import('./views/auth.js'),
     import('./views/campus.js'),
+    import('./views/market.js'),
+    import('./views/forum.js'),
   ]);
 
   route('/login', auth.loginView);
@@ -232,8 +281,13 @@ async function bootstrap() {
   route('/contest', contest.contestView);
   route('/admin', admin.adminView);
   route('/about', about.aboutView);
+  route('/market', market.marketView);
+  route('/market/item/:id', market.itemDetailView);
+  route('/market/chat/:id', market.chatView);
+  route('/forum', forum.forumView);
 
   await loadSession();
+  await refreshNotices();
 
   if (!state.user && !/^#?\/(login|register)/.test(location.hash)) {
     history.replaceState(null, '', '#/login');
@@ -282,6 +336,15 @@ async function bootstrap() {
       e.preventDefault(); search.focus();
     }
   });
+
+  // 未读消息：定期轮询 + 收到交易消息事件时即时刷新铃铛角标
+  const syncBell = async () => {
+    const before = state.marketUnread;
+    await refreshNotices();
+    if (before !== state.marketUnread) renderTopbar();
+  };
+  setInterval(() => { if (state.user) syncBell(); }, 15000);
+  window.addEventListener('xm:notices-changed', syncBell);
 }
 
 window.addEventListener('DOMContentLoaded', bootstrap);

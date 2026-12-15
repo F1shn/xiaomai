@@ -11,6 +11,8 @@
     "db:init": "node database/init.js",
     "db:seed": "node database/seed.js",
     "db:campus": "node database/campus-seed.js",
+    "db:market": "node database/market-migration.js && node database/market-seed.js",
+    "db:forum": "node database/forum-migration.js && node database/forum-seed.js",
     "test": "node scripts/smoke.js",
     "test:render": "node scripts/render-check.js",
     "test:ui": "node scripts/ui-flow.js",

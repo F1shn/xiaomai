@@ -168,6 +168,8 @@ router.post('/stream', requireAuth, async (req, res, next) => {
   // 保存用户消息
   await q('INSERT INTO agent_messages (session_id,role,content) VALUES (?,"user",?)', [sessionId, text]);
 
+  // 响应头必须在 writeHead/flushHeaders 之前设置，否则会抛 ERR_HTTP_HEADERS_SENT
+  res.setHeader('X-Xiaomai-Engine', llmReady() ? 'llm' : 'local');
   sseInit(res);
   sseSend(res, 'meta', {
     sessionId,
@@ -220,8 +222,7 @@ router.post('/stream', requireAuth, async (req, res, next) => {
 
     /* ---------- 2. 生成 ---------- */
     if (!llmReady()) {
-      // 回退：本地引擎
-      res.setHeader('X-Xiaomai-Engine', 'local');
+      // 回退：本地引擎（响应头已在 sseInit 前设置，勿在此重复 setHeader）
       const reply = await generateReply(agent, text, historyRows.filter((h) => h.role === 'user').map((h) => h.content));
       // 模拟流式，让前端体验一致
       const chunks = reply.content.match(/[\s\S]{1,6}/g) || [];

@@ -12,13 +12,15 @@ import portalRoutes from './routes/portal.js';
 import adminRoutes from './routes/admin.js';
 import campusRoutes from './routes/campus.js';
 import chatRoutes from './routes/chat.js';
+import marketRoutes from './routes/market.js';
+import forumRoutes from './routes/forum.js';
 import { llmReady, llmPing, LLM } from './llm.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const app = express();
 
 app.disable('x-powered-by');
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({ limit: '8mb' }));
 app.use(express.urlencoded({ extended: false }));
 app.use(sessionMiddleware);
 app.use(loadUser);
@@ -51,6 +53,8 @@ app.use('/api/portal', portalRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/campus', campusRoutes);
 app.use('/api/chat', chatRoutes);
+app.use('/api/market', marketRoutes);
+app.use('/api/forum', forumRoutes);
 
 app.use('/api', (_req, res) => res.status(404).json({ error: '接口不存在' }));
 
