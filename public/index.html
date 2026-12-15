@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>校脉 Xiaomai · 校园服务中枢</title>
+<meta name="description" content="校脉 · 郑州升达经贸管理学院信息工程学院与中国电信郑州分公司共建的校园服务中枢" />
+<link rel="icon" href="/assets/studio/bird.svg" />
+<meta name="theme-color" content="#2563df" />
+<link rel="stylesheet" href="/css/app.css" />
+<link rel="stylesheet" href="/css/campus.css" />
+<link rel="stylesheet" href="/css/polish.css" />
+<link rel="stylesheet" href="/css/portal.css" />
+<link rel="stylesheet" href="/css/studio.css" />
+</head>
+<body class="is-loading">
+<div id="app">
+  <div class="shell">
+    <header class="topbar">
+      <a href="#/dashboard" class="mast-logo" aria-label="校脉首页"><img src="/assets/studio/bird.svg" alt=""><div class="brand-text"><strong>校脉</strong><span>XIAOMAI</span></div></a>
+      <nav id="nav" aria-label="主导航"></nav>
+      <div class="topbar__search">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <input id="globalSearch" type="search" placeholder="搜索知识库、办事指南" autocomplete="off" />
+        <kbd>/</kbd>
+      </div>
+      <div class="topbar__right" id="topbarRight"></div>
+    </header>
+
+    <main class="view" id="view" tabindex="-1"></main>
+  </div>
+</div>
+
+<div class="toast-stack" id="toastStack" aria-live="polite"></div>
+<div class="modal-root" id="modalRoot"></div>
+
+<script type="module" src="/js/app.js"></script>
+</body>
+</html>

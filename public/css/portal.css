@@ -1,0 +1,53 @@
+/* 入校 · 湖畔明信片 */
+.is-loading #app { visibility:hidden; }
+.is-auth .view { padding:0; }
+.auth-page { display:grid; grid-template-columns: minmax(0,1.32fr) minmax(470px,1fr); background:white; min-height:100%; }
+.lake-postcard { position:relative; isolation:isolate; display:flex; flex-direction:column; justify-content:space-between; color:white; padding:clamp(32px,4vw,76px); background:url(/assets/longhu.webp) 32% center/cover; }
+.lake-postcard::before { content:''; position:absolute; inset:0; z-index:-1; background:linear-gradient(180deg,#00271e55,transparent 22%,transparent 64%,#01342fe0); }
+.postmark { display:flex; gap:12px; align-items:center; text-shadow:0 1px 8px #00393499; }
+.postmark img { box-shadow:0 0 0 1px #ffffff91; border-radius:14px; }
+.postmark b { font-size:26px; letter-spacing:2px; }
+.postmark span { font:500 13px var(--font-brand); letter-spacing:.22em; border-left:1px solid #ffffff88; padding-left:14px; }
+.postcard-caption h1 { font: 500 clamp(58px,6.2vw,105px)/1.2 'STXingkai','华文行楷', 'STKaiti','KaiTi',serif; letter-spacing:.05em; margin:0 0 13px -.04em; transform:rotate(-4deg); transform-origin:left; }
+.postcard-caption h1 span { color:#ffdb80; }
+.postcard-caption div { display:flex; gap:9px; align-items:center; font-size:14px; letter-spacing:.08em; }
+.postcard-caption i { background:currentColor; width:3px; height:3px; border-radius:50%; }
+.auth-form-wrap { display:flex; flex-direction:column; justify-content:space-between; align-items:center; padding:32px 38px 23px; gap:26px; }
+.auth-form-wrap::before { content:''; height:12px; }
+.auth-form { width:min(388px,100%); }
+.auth-form h2 { font-size:32px; font-weight:700; letter-spacing:.02em; }
+.auth-form>p { font-size:14px; margin:9px 0 32px; color:var(--label-tertiary); }
+.auth-form .field { margin-bottom:20px; min-width:0; gap:8px; }
+.auth-form .field>label { font-size:14px; color:var(--label-primary); }
+.auth-form .input { height:49px; font-size:15px; border-radius:11px; border-color:var(--border-l3); }
+.auth-form .input:focus { border-color:var(--accent); outline:0; }
+.password-wrap { position:relative; display:flex; align-items:center; }
+.password-wrap>.ico { position:absolute; left:14px; color:var(--label-tertiary); }
+.password-wrap .input { padding-inline:44px; }
+.password-wrap button { position:absolute; right:9px; color:var(--label-tertiary); }
+.auth-form .btn { font-size:16px; height:50px; gap:9px; margin-top:28px; font-weight:600; box-shadow:0 6px 15px #087c6c22; }
+.auth-error { color:var(--state-danger); font-size:13px; }
+.auth-error.show { padding:10px 14px; background:var(--state-danger-soft); border-radius:9px; margin-bottom:16px; }
+.auth-link { text-align:center; color:var(--label-tertiary); font-size:13.5px; margin-top:19px; }
+.auth-tab { color:var(--accent); font-weight:600; }
+.back-link { display:inline-block; margin-bottom:20px; }
+.demo-accounts { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:43px; }
+.demo-accounts>b { display:flex; align-items:center; gap:13px; grid-column:1/-1; font-size:12px; font-weight:400; color:var(--label-caption); margin-bottom:6px; }
+.demo-accounts>b::before,.demo-accounts>b::after { content:''; height:1px; background:var(--border-l2); flex:1; }
+.demo-row { display:flex; justify-content:center; gap:7px; align-items:center; padding:11px 0; font-size:13px; border:1px solid transparent; border-radius:10px; color:var(--label-secondary); background:var(--bg-layer-2); }
+.demo-row:hover,.demo-row:focus-visible { border-color:var(--accent-border); background:var(--accent-soft); color:var(--accent); }
+.demo-row svg { color:var(--accent); }
+.auth-form-wrap footer { color:var(--label-caption); font-size:12px; text-align:center; }
+.auth-form-wrap footer span { margin:0 8px; }
+#regForm .field { margin-bottom:12px; gap:4px; }
+#regForm .input { height:42px; }
+@media(max-width:850px){
+ .auth-page { grid-template-columns:1fr; grid-template-rows:clamp(176px,29dvh,294px) auto; }
+ .lake-postcard { padding:20px 23px; background-position:30% 40%; }
+ .postmark { gap:8px; } .postmark img { width:32px; border-radius:10px; } .postmark b { font-size:20px; } .postmark span { font-size:10px; }
+ .postcard-caption h1 { display:none; } .postcard-caption div { font-size:11px; gap:5px; margin-bottom:12px; }
+ .auth-form-wrap { background:white; position:relative; margin-top:-19px; border-radius:21px 21px 0 0; padding:26px max(21px,6vw) 16px; }
+ .auth-form-wrap:before { display:none; } .auth-form h2 { font-size:25px; } .auth-form>p { font-size:13px; margin:5px 0 21px; }
+ .auth-form .input { height:46px; font-size:16px; } .auth-form .field { margin-bottom:15px; gap:5px; }
+ .demo-accounts { margin-top:24px; gap:6px; } .demo-row { gap:4px; } .auth-form .btn { margin-top:18px; height:46px; } .auth-link { margin-top:13px; }
+}

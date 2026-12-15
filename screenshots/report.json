@@ -1,0 +1,137 @@
+[
+  {
+    "route": "01-login",
+    "empty": false,
+    "emptyText": "",
+    "textLen": 321,
+    "hasSkeleton": false,
+    "hash": "#/login",
+    "errors": []
+  },
+  {
+    "route": "02-register",
+    "empty": false,
+    "emptyText": "",
+    "textLen": 262,
+    "hasSkeleton": false,
+    "hash": "#/register",
+    "errors": []
+  },
+  {
+    "route": "03-dashboard",
+    "empty": false,
+    "emptyText": "",
+    "textLen": 1047,
+    "hasSkeleton": false,
+    "hash": "#/dashboard",
+    "errors": []
+  },
+  {
+    "route": "04-hall",
+    "empty": false,
+    "emptyText": "",
+    "textLen": 1738,
+    "hasSkeleton": false,
+    "hash": "#/hall",
+    "errors": []
+  },
+  {
+    "route": "05-service-detail",
+    "empty": false,
+    "emptyText": "",
+    "textLen": 488,
+    "hasSkeleton": false,
+    "hash": "#/hall/dorm-repair",
+    "errors": []
+  },
+  {
+    "route": "06-tickets",
+    "empty": false,
+    "emptyText": "",
+    "textLen": 267,
+    "hasSkeleton": false,
+    "hash": "#/tickets",
+    "errors": []
+  },
+  {
+    "route": "07-ticket-detail",
+    "empty": false,
+    "emptyText": "",
+    "textLen": 512,
+    "hasSkeleton": false,
+    "hash": "#/tickets/1",
+    "errors": []
+  },
+  {
+    "route": "08-agents",
+    "empty": false,
+    "emptyText": "",
+    "textLen": 829,
+    "hasSkeleton": false,
+    "hash": "#/agents",
+    "errors": []
+  },
+  {
+    "route": "09-agent-chat",
+    "empty": false,
+    "emptyText": "",
+    "textLen": 254,
+    "hasSkeleton": false,
+    "hash": "#/agents/campus-star",
+    "errors": []
+  },
+  {
+    "route": "10-kb",
+    "empty": false,
+    "emptyText": "",
+    "textLen": 1692,
+    "hasSkeleton": false,
+    "hash": "#/kb",
+    "errors": []
+  },
+  {
+    "route": "11-kb-article",
+    "empty": false,
+    "emptyText": "",
+    "textLen": 575,
+    "hasSkeleton": false,
+    "hash": "#/kb/1",
+    "errors": []
+  },
+  {
+    "route": "12-contest",
+    "empty": false,
+    "emptyText": "",
+    "textLen": 1944,
+    "hasSkeleton": false,
+    "hash": "#/contest",
+    "errors": []
+  },
+  {
+    "route": "13-about",
+    "empty": false,
+    "emptyText": "",
+    "textLen": 956,
+    "hasSkeleton": false,
+    "hash": "#/about",
+    "errors": []
+  },
+  {
+    "route": "14-campus",
+    "empty": false,
+    "emptyText": "",
+    "textLen": 389,
+    "hasSkeleton": false,
+    "hash": "#/campus",
+    "errors": []
+  },
+  {
+    "route": "15-admin",
+    "empty": false,
+    "emptyText": "",
+    "textLen": 671,
+    "hasSkeleton": false,
+    "hash": "#/admin",
+    "errors": []
+  }
+]

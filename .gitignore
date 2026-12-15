@@ -1,0 +1,11 @@
+node_modules/
+.env
+.env.local
+.env.*.local
+server.log
+screenshots/.p-*/
+screenshots/.profile/
+screenshots/.profile-flow/
+*.log
+.DS_Store
+Thumbs.db

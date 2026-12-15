@@ -1,0 +1,28 @@
+{
+  "name": "xiaomai-campus",
+  "version": "1.0.0",
+  "private": true,
+  "description": "校脉 Xiaomai · 校园服务中枢 —— 郑州升达经贸管理学院信息工程学院 / 中国电信郑州分公司",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "db:init": "node database/init.js",
+    "db:seed": "node database/seed.js",
+    "db:campus": "node database/campus-seed.js",
+    "test": "node scripts/smoke.js",
+    "test:render": "node scripts/render-check.js",
+    "test:ui": "node scripts/ui-flow.js",
+    "test:ai": "node scripts/chat-sse.mjs && node scripts/ai-ui.mjs",
+    "test:map": "node scripts/map-check.mjs",
+    "test:mobile": "node scripts/mobile-check.mjs",
+    "test:all": "node scripts/smoke.js && node scripts/render-check.js && node scripts/ui-flow.js && node scripts/map-check.mjs",
+    "shots": "node scripts/screenshots.mjs"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "express": "^4.21.2",
+    "mysql2": "^3.11.5"
+  }
+}
