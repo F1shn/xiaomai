@@ -42,7 +42,7 @@ export async function adminView({ query }) {
       <div class="page-head__row">
         <div>
           <h1>运营后台</h1>
-          <p>工单流转、服务维护、知识库管理与数据看板。所有管理操作写入审计日志。</p>
+          <p>跟进工单处理情况，维护服务目录和知识库。</p>
         </div>
         <span class="chip chip--outline">${icon('shieldCheck', 11)}${esc(state.user.role === 'admin' ? '管理员' : '教职工')}权限</span>
       </div>
@@ -92,6 +92,12 @@ export async function adminView({ query }) {
 async function renderOverview(root) {
   const d = await get('/admin/overview');
   const c = d.cards;
+  // Grouping by day excludes zero counts. Keep the timeline evenly spaced.
+  const dates = new Intl.DateTimeFormat('sv-SE', {timeZone:'Asia/Shanghai'});
+  const trend = Array.from({length:14}, (_,i) => {
+    const day = dates.format(Date.now() - (13-i)*86400000).slice(5);
+    return {day, c:Number(d.trend.find(row => row.day === day)?.c || 0)};
+  });
   const maxTrend = Math.max(1, ...d.trend.map((t) => Number(t.c)));
   const maxSvc = Math.max(1, ...d.byService.map((s) => Number(s.cnt)));
   const maxCat = Math.max(1, ...d.byCategory.map((s) => Number(s.cnt)));
@@ -104,7 +110,7 @@ async function renderOverview(root) {
         { l: '平均办结时长', v: c.avg_hours ? `${c.avg_hours}h` : '—', f: '从提交到办结', ic: 'clock' },
         { l: '服务满意度', v: c.avg_rating ? `${c.avg_rating} / 5` : '—', f: `${c.students} 名学生在册`, ic: 'star' },
         { l: '智能体对话', v: num(c.questions), f: `${c.sessions} 个会话`, ic: 'chat' },
-        { l: '知识库文章', v: num(c.articles), f: '含办事攻略与政策解读', ic: 'book' },
+        { l: '知识库文章', v: num(c.articles), f: '办事指南与政策解读', ic: 'book' },
         { l: '参赛队伍', v: num(c.teams), f: 'TeleAgent 大赛', ic: 'trophy' },
       ].map((s) => `
         <div class="stat-card">
@@ -119,8 +125,8 @@ async function renderOverview(root) {
         <div class="section-head" style="margin-top:0"><h2>近 14 天工单量</h2></div>
         <div class="card card--pad">
           ${d.trend.length ? `<div class="trend-chart">
-            ${d.trend.map((t) => `<div class="trend-bar">
-              <i style="height:${Math.max(4, (Number(t.c) / maxTrend) * 100)}%"></i>
+            ${trend.map((t) => `<div class="trend-bar" title="${t.day} · ${t.c} 张工单">
+              <i style="height:${(t.c / maxTrend) * 78}%;min-height:0"></i>
               <span>${esc(t.day)}</span>
             </div>`).join('')}
           </div>` : '<div class="empty"><span>暂无数据</span></div>'}
@@ -138,7 +144,7 @@ async function renderOverview(root) {
           </div>
         </div>
 
-        <div class="section-head"><h2>高频服务 TOP 8</h2></div>
+        <div class="section-head"><h2>高频服务</h2></div>
         <div class="card card--pad">
           <div class="bar-chart">
             ${d.byService.length ? d.byService.map((s) => `

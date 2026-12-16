@@ -1,4 +1,3 @@
-import { art } from '../art.js';
 import {
   esc, h, icon, get, post, navigate, fmtDate, fromNow, num, toast,
   openModal, closeModal, markdown, loadingRow, debounce,
@@ -16,8 +15,8 @@ export async function kbView({ query }) {
   view.innerHTML = `<div class="page library">
     <header class="library-heading"><div><h1>校园知识库</h1>
     <label class="query-line">${icon('search',20)}
-      <input class="input" id="kbSearch" type="search" placeholder="搜索：成绩单、反诈、助学贷款、实验室…" value="${esc(keyword)}" style="flex:1;max-width:420px" />
-    </label></div>${art('shelf')}
+      <input class="input" id="kbSearch" type="search" placeholder="搜索办事指南、政策与常见问题" value="${esc(keyword)}"  />
+    </label></div>
     <button class="btn" id="fbBtn">${icon('chat',15)}提交反馈</button></header>
     <div class="cat-tabs" id="kbCats"></div>
     <div class="split">
@@ -25,7 +24,7 @@ export async function kbView({ query }) {
       <div>
         <div class="section-head" style="margin-top:0"><h2>热门问答</h2></div>
         <div class="card" id="hotFaqs"><div class="skeleton" style="height:160px;margin:14px"></div></div>
-        <div class="section-head"><h2>阅读最多</h2></div>
+        <div class="section-head"><h2>热门文章</h2></div>
         <div class="card" id="hotArticles"><div class="skeleton" style="height:120px;margin:14px"></div></div>
       </div>
     </div>

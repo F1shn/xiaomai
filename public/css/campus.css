@@ -1,7 +1,7 @@
 /* 龙湖校区 · 画布与标注 */
 .view:has(.page--map) { padding:0; overflow:hidden; display:flex; }
 .view>.page--map { flex:1; min-width:0; max-width:none; display:grid; grid-template-columns:minmax(0,1fr) clamp(308px,24vw,366px); }
-.map-viewport { position:relative; overflow:clip; background:#deefc7; touch-action:none; cursor:grab; user-select:none; outline-offset:-3px; isolation:isolate; }
+.map-viewport { position:relative; overflow:clip; background:#dfede6; touch-action:none; cursor:grab; user-select:none; outline-offset:-3px; isolation:isolate; }
 .map-viewport:active { cursor:grabbing; }
 .map-canvas,.map-labels,.map-labels button { position:absolute; top:0; left:0; }
 .map-canvas { transform-origin:0 0; }
@@ -10,12 +10,12 @@
 .xm-bld { cursor:pointer; transition:opacity .15s; outline:0; }
 .xm-bld.muted { opacity:.27; pointer-events:none; }
 .xm-bld:not(.muted):is(:hover,:focus-visible) { filter:brightness(1.08) drop-shadow(0px 2px 3px #0955397a); }
-.street-name,.lake-label { font-size:7.6px; fill:#7e8168; letter-spacing:2px; stroke:#fffdf4; stroke-width:2.5px; paint-order:stroke; }
-.lake-label { font-size:10px; letter-spacing:2px; font-weight:600; fill:#176683; stroke:#85d6db; }
+.street-name,.lake-label { font-size:7.6px; fill:#7c8897; letter-spacing:2px; stroke:#fff; stroke-width:2.5px; paint-order:stroke; }
+.lake-label { font-size:10px; letter-spacing:2px; font-weight:600; fill:#176683; stroke:#addbf0; }
 .xm-route__dash { animation:walking 1s linear infinite; }
 @keyframes walking {to{stroke-dashoffset:-24}}
 .poi:not([hidden]) { display:flex; }
-.poi { align-items:center; gap:4px; background:#fffff9f5; color:#1e3d38; font-size:12px; line-height:23px; white-space:nowrap; font-weight:600; padding:0 7px 0 5px; border:1px solid #3d6c4526; border-radius:7px; pointer-events:auto; box-shadow:0 2px 4px #34533c26; }
+.poi { align-items:center; gap:4px; background:#ffffffed; color:#21354e; font-size:12px; line-height:23px; white-space:nowrap; font-weight:600; padding:0 7px 0 5px; border:1px solid #24385b1a; border-radius:7px; pointer-events:auto; box-shadow:0 2px 4px #34533c26; }
 .poi svg { stroke-width:2; color:var(--poi); }
 .poi:hover,.poi[data-end=from],.poi[data-end=to] { color:white; background:var(--poi); }
 .poi[data-end=from] { --poi:var(--accent)!important; }
@@ -26,7 +26,7 @@
 .map-controls,.map-modes,.map-tools,.all-map,.north,.map-mode,.map-hint { display:flex; align-items:center; }
 .map-controls,.map-tools,.north,.map-hint,.map-tooltip { position:absolute; }
 .map-controls { top:20px; left:20px; gap:10px; }
-.map-modes,.all-map,.map-tools,.north { padding:4px; border-radius:13px; background:#fff; box-shadow:0 3px 11px #26492728,0 0 0 1px #1335220b; border:none; }
+.map-modes,.all-map,.map-tools,.north { padding:4px; border-radius:13px; background:#fff; box-shadow:0 3px 11px #15284520,0 0 0 1px #1335220b; border:none; }
 .map-mode,.all-map { font-size:13px; gap:6px; height:34px; border:none; padding:0 13px; }
 .map-mode { background:transparent; color:var(--label-secondary); border-radius:9px; }
 .map-mode.is-active { color:white; background:var(--accent); }
@@ -36,7 +36,7 @@
 .north { top:20px; width:43px; font:bold 12px/1.3 var(--font-brand); padding-block:6px; gap:3px; }
 .map-tools { bottom:22px; gap:3px; }
 .map-tools .icon-btn { width:35px; height:35px; }
-.map-hint,.map-tooltip { padding:9px 16px; background:#143936e8; color:#fff; font-size:13px; border-radius:30px; white-space:nowrap; box-shadow:0 2px 9px #14393624; }
+.map-hint,.map-tooltip { padding:9px 16px; background:#142a48e8; color:#fff; font-size:13px; border-radius:30px; white-space:nowrap; box-shadow:0 2px 9px #14393624; }
 .map-hint { bottom:22px; left:50%; transform:translateX(-50%); gap:8px; }
 .map-hint:before { content:''; background:#73ebbc; width:7px; height:7px; border-radius:50%; }
 .map-tooltip { font-size:12px; border-radius:9px; }
@@ -60,7 +60,7 @@
 .route-field input::placeholder { color:var(--label-caption); font-size:12px; }
 #swapBtn { color:var(--accent); position:absolute; top:50%; transform:translateY(-50%); right:7px; background:white; border:1px solid var(--border-l1); border-radius:50%; }
 #planBtn { height:43px; border-radius:11px; font-size:14px; font-weight:600; }
-#planBtn:disabled { background:#e2f1ed; color:#52766d; box-shadow:none; opacity:1; }
+#planBtn:disabled { background:var(--bg-layer-3); color:var(--label-tertiary); box-shadow:none; opacity:1; }
 .map-panel .strategy-row { margin:15px 0; }
 .map-panel .strategy { font-size:12px; padding:7px 1px; }
 .map-directory section,#resultBlock { margin-top:23px; padding-top:20px; border-top:1px solid var(--border-l1); }

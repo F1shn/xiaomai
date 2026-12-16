@@ -17,12 +17,19 @@ const TRACKS = [
 ];
 
 const SCHEDULE = [
-  { date: '11.26 – 11.30', title: '宣传报名', desc: '发布通知、校内宣讲、报名系统开放，收集参赛队伍信息', state: 'done' },
-  { date: '12.03', title: '赛前培训', desc: '智能体原理、TeleAgent 平台操作、校园场景案例演示；发放试用账号', state: 'done' },
-  { date: '12.05 – 12.16', title: '作品创作', desc: '需求调研与作品创作，答疑通道与技术交流群全程支持', state: 'done' },
-  { date: '12.17', title: '初赛评审', desc: '提交作品说明材料，材料评审产生 20 支晋级队伍', state: 'done' },
-  { date: '12.24', title: '现场决赛', desc: '实操演示 + 方案讲解 + 专家答辩，现场打分并颁奖', state: 'active' },
+  { date: '11.26 – 11.30', title: '宣传报名', desc: '发布通知、校内宣讲、报名系统开放，收集参赛队伍信息' },
+  { date: '12.03', title: '赛前培训', desc: '智能体原理、TeleAgent 平台操作、校园场景案例演示；发放试用账号' },
+  { date: '12.05 – 12.16', title: '作品创作', desc: '需求调研与作品创作，答疑通道与技术交流群全程支持' },
+  { date: '12.17', title: '初赛评审', desc: '提交作品说明材料，材料评审产生 20 支晋级队伍' },
+  { date: '12.24', title: '现场决赛', desc: '实操演示 + 方案讲解 + 专家答辩，现场打分并颁奖' },
 ];
+
+// The event is scheduled in China Standard Time. Only mark the actual event days.
+const today = new Intl.DateTimeFormat('en-CA', { timeZone:'Asia/Shanghai', month:'2-digit', day:'2-digit',year:'numeric' }).format(new Date());
+for (const stage of SCHEDULE) {
+  const dates = stage.date.split(' – ').map(d => '2026-' + d.replace('.', '-'));
+  stage.state = today > dates.at(-1) ? 'done' : today < dates[0] ? 'upcoming' : 'active';
+}
 
 const CRITERIA = [
   { name: '创意与主题', weight: 25, desc: '选题契合校园场景，立意新颖，有明确的现实需求与价值' },
@@ -49,10 +56,10 @@ export async function contestView() {
         <h1>星辰超级智能体大赛</h1>
         <p>郑州升达经贸管理学院信息工程学院 × 中国电信郑州分公司</p>
         <div class="festival-actions">
-          <a class="btn" href="#/agents">${icon('chat', 14)}体验六大赛道智能体</a>
-          <button class="btn btn--primary" id="signupBtn">${icon('file', 14)}报名入口</button>
+          <a class="btn" href="#/agents">${icon('chat', 14)}体验赛道助手</a>
+          <button class="btn btn--primary" id="signupBtn">${icon('file', 14)}${SCHEDULE[0].state === 'done' ? '报名说明' : '报名参赛'}</button>
         </div>
-      </div>${art('awards')}
+      </div>
     </header>
 
     <div class="card card--pad" style="background:linear-gradient(180deg,#fff,var(--xm-paper-50))">
@@ -161,9 +168,9 @@ export async function contestView() {
   document.querySelector('#signupBtn').addEventListener('click', () => {
     openModal({
       title: '大赛报名',
-      subtitle: '报名时间 2026 年 11 月 26 日至 30 日',
+      subtitle: '报名时间为 2026 年 11 月 26 日至 30 日',
       body: `<div style="font-size:13px;color:var(--label-secondary);line-height:1.85">
-        <p style="margin-bottom:12px">本次大赛通过线上报名系统收集队伍信息，请提前准备：</p>
+        <p style="margin-bottom:12px">${SCHEDULE[0].state === 'done' ? '本届报名已结束。' : ''}线上报名需提交以下材料。</p>
         <ul style="padding-left:20px;margin-bottom:14px">
           <li>作品主题方向（六大赛道之一）</li>
           <li>团队成员信息（≤ 3 人，含主创人员）</li>
@@ -173,7 +180,7 @@ export async function contestView() {
         <div class="mat" style="align-items:center">
           ${icon('external', 15)}
           <div style="flex:1"><b>报名链接</b><span>https://f.wps.cn/g/C4TJ7XEw/</span></div>
-          <a class="btn btn--sm btn--primary" href="https://f.wps.cn/g/C4TJ7XEw/" target="_blank" rel="noopener">去报名</a>
+          <a class="btn btn--sm btn--primary" href="https://f.wps.cn/g/C4TJ7XEw/" target="_blank" rel="noopener">${SCHEDULE[0].state === 'done' ? '查看原表' : '去报名'}</a>
         </div>
         <div class="mat" style="align-items:center;margin-top:8px">
           ${icon('file', 15)}

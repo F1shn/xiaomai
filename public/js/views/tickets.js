@@ -1,4 +1,4 @@
-import { art, ticketArt } from '../art.js';
+import { art, ticketTitle, ticketArt } from '../art.js';
 import {
   esc, h, icon, get, post, navigate, fmtDate, fromNow, toast, openModal, closeModal,
   confirmDialog, loadingRow, hueStyle,
@@ -105,7 +105,7 @@ export async function ticketsView() {
         return `<a class="ticket-card" href="#/tickets/${t.id}" data-id="${t.id}">${ticketArt(t)}
           <div class="ticket-card__top">
             <div class="ticket-card__title">
-              <b>${esc(t.title)}</b>
+              <b>${esc(ticketTitle(t))}</b>
               <span>${esc(t.service_name || '通用咨询')}${t.service_department ? ` · ${esc(t.service_department)}` : ''}</span>
             </div>
             <span class="chip ${st.cls}">${st.label}</span>
@@ -181,7 +181,7 @@ export async function ticketDetailView({ params }) {
     <div class="page-head ticket-heading">${ticketArt(t)}
       <div style="display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap">
         <div style="flex:1;min-width:min(100%,280px)">
-          <h1 style="font-size:21px">${esc(t.title)}</h1>
+          <h1 style="font-size:21px">${esc(ticketTitle(t))}</h1>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
             <span class="chip ${st.cls}">${st.label}</span>
             <span class="chip ${pr.cls}">${pr.label}</span>
@@ -345,7 +345,7 @@ export async function ticketDetailView({ params }) {
       <textarea class="textarea" name="note" placeholder="${esc(placeholder)}"></textarea></div>`;
     openModal({
       title: action === 'finish' ? '办结工单' : '要求补充材料',
-      subtitle: t.title,
+      subtitle: ticketTitle(t),
       body,
       footer: [
         h('button', { class: 'btn', text: '取消', onclick: closeModal }),

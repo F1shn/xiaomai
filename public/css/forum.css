@@ -1,13 +1,9 @@
 /* ============================================================
    校园论坛 · 朋友圈式信息流
    ============================================================ */
-.forum-page { max-width: 1080px; }
-.forum-head { margin-bottom: 20px; }
-.forum-head h1 { display: flex; align-items: center; gap: 9px; margin: 0 0 7px; font-size: 23px; color: var(--label-primary); }
-.forum-head h1 svg { color: var(--accent); }
-.forum-head p { margin: 0; font-size: 13px; color: var(--label-secondary); }
-
-.fm-layout { display: grid; grid-template-columns: minmax(0,1fr) 250px; gap: 22px; align-items: start; }
+.view>.page.forum-page {max-width:1100px}
+.forum-head .btn {flex:none}
+.fm-layout { display: grid; grid-template-columns: minmax(0,1fr) 268px; gap: 22px; align-items: start; }
 .fm-main { min-width: 0; }
 
 /* 发布框 */
@@ -35,7 +31,7 @@
 /* 话题筛选 */
 .fm-topics { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
 .fm-topic {
-  padding: 6px 14px; border-radius: 999px; font-size: 12.5px; cursor: pointer;
+  padding: 6px 14px; border-radius: 8px; font-size: 12.5px; cursor: pointer;
   background: var(--bg-layer-1); border: 1px solid var(--border-l1); color: var(--label-secondary);
 }
 .fm-topic:hover { background: var(--accent-soft); }
@@ -84,7 +80,7 @@
 .fm-comment__form .input { flex: 1; }
 
 /* 侧栏 */
-.fm-side { display: flex; flex-direction: column; gap: 14px; position: sticky; top: calc(var(--topbar-h) + 20px); }
+.fm-side { display: flex; flex-direction: column; gap: 14px; position: sticky; top: 0; }
 .fm-side__card { padding: 16px; background: var(--bg-layer-1); border: 1px solid var(--border-l1); border-radius: 14px; }
 .fm-side__card b { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--label-primary); }
 .fm-side__card b svg { color: var(--accent); }
@@ -114,7 +110,20 @@
   background: var(--accent-soft); border-radius: 8px; font-size: 11.5px; color: var(--label-secondary); }
 .fm-publish__note svg { color: var(--accent); flex: none; }
 
+.fm-campus { display:flex; flex-direction:column; justify-content:end; min-height:158px; padding:18px; color:white; border-radius:14px; background:linear-gradient(0deg,#0c254ad9,transparent 86%),url(/assets/longhu-autumn.webp) 76% 40%/cover }
+.fm-campus b { font-size:18px; display:flex; align-items:center; gap:10px }
+.fm-campus span { font-size:12px; margin-top:4px }
+.fm-topics { flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-bottom:4px }
+.fm-topic { flex:none; padding:7px 12px }
+#fmFeed>.empty,#mkContent>.empty{border:1px solid var(--border-l1);background:white;padding:55px 24px;border-radius:14px;line-height:1.8}
+:is(#fmFeed,#mkContent)>.empty>.ico{width:62px;height:62px;padding:15px;border-radius:16px;background:var(--accent-soft);color:var(--accent)}
+:is(#fmFeed,#mkContent)>.empty b{font-size:17px}
+:is(#fmFeed,#mkContent)>.empty .btn{margin-top:10px}
 @media (max-width: 860px) {
+  .forum-head{display:flex;flex-direction:row;align-items:center}
+  .fm-composer{gap:8px;padding:12px}
+  .fm-composer__input{font-size:13px;min-width:0;padding-inline:9px}
+  .fm-avatar:not(.fm-avatar--sm){width:36px;height:36px}
   .fm-layout { grid-template-columns: 1fr; }
   .fm-side { display: none; }
 }

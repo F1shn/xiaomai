@@ -15,10 +15,9 @@ export async function hallView({ query }) {
 
   view.innerHTML = `<div class="page hall-page">
     <header class="service-banner">
-      <div><h1>办事大厅</h1><p>查材料、看流程，在线提交申请</p></div>
-      ${art('desk')}
+      <div><h1>办事大厅</h1><p>查看所需材料和办理时限，在线提交申请。</p></div>
       <label class="query-line">${icon('search',21)}
-      <input class="input" id="kwInput" type="search" placeholder="搜索服务名称、承办部门…" value="${esc(keyword)}" />
+      <input class="input" id="kwInput" type="search" placeholder="搜索服务名称或承办部门" value="${esc(keyword)}" />
       </label>
     </header>
     <div class="directory">
@@ -75,7 +74,7 @@ export async function hallView({ query }) {
       page.querySelector('#countChip').textContent = `共 ${r.services.length} 项`;
       if (!r.services.length) {
         list.innerHTML = `<div class="empty">${icon('search', 32)}<b>没有找到匹配的服务</b>
-          <span>试试更换关键词，或用"智能问答"描述你的需求。</span>
+          <span>试试更短的关键词，或向校园星描述你的需求。</span>
           <a class="btn btn--sm" href="#/agents/campus-star">去问校园星</a></div>`;
         return;
       }
@@ -84,7 +83,7 @@ export async function hallView({ query }) {
           <div class="svc-card__top">
             ${art(s.code,s.category_code)}
             <div class="svc-card__title">
-              <b>${esc(s.name)}</b>
+              <b title="${esc(s.name)}">${esc(s.name.replace(/（水电\/门窗\/网络）$/, ''))}</b>
               <span>${esc(s.department)}</span>
             </div>
           </div>
@@ -288,7 +287,7 @@ export function openApplyModal(service, preset = {}) {
     <div class="divider"></div>
     <div class="field">
       <label>工单标题 <span class="req">*</span></label>
-      <input class="input" name="__title" placeholder="一句话说明你要办什么" value="${esc(preset.title || `${service.name}申请`)}" />
+      <input class="input" name="__title" placeholder="一句话说明你要办什么" value="${esc(preset.title || (service.name.endsWith('申请') ? service.name : `${service.name}申请`))}" />
     </div>
     <div class="field">
       <label>补充说明 <span class="req">*</span></label>

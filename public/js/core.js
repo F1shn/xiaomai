@@ -164,6 +164,22 @@ export function initials(name = '') {
 
 /* ------------------------------ 图标 ------------------------------ */
 const ICONS = {
+  transcript: '<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM14 3v5h5M9 16v-3m3 3V9m3 7v-5"/>',
+  tools: '<path d="M14 6a5 5 0 0 0-1 5L4 19a1.6 1.6 0 0 0 2 2l8-9a5.3 5.3 0 0 0 7-6l-3.5 3.4-3-3L18 3a5 5 0 0 0-4 3zM5 3l3 2-1 2-2 1-2-3zM7 7l3 3m5 5 5 5"/>',
+  openBook: '<path d="M12 6Q8 3 2.5 4.5V19Q8 17.5 12 20q4-2.5 9.5-1V4.5Q16 3 12 6v14M6 9l3 .5M6 13l3 .5"/>',
+  medal: '<circle cx="12" cy="9" r="6"/><path d="m8 14-2 7 6-3 6 3-2-7M10 9l1.4 1.4L14 8"/>',
+  planner: '<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4m8-4v4m-7 8 2 2 4-4"/>',
+  network: '<path d="M2 8a16 16 0 0 1 20 0M5 12a11.2 11.2 0 0 1 14 0m-11 4a6.4 6.4 0 0 1 8 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/>',
+  resume: '<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="10" cy="10" r="2"/><path d="M7 16c0-4 6-4 6 0m2-7h2m-2 4h2"/>',
+  card: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20m-16 5h4"/>',
+  package: '<path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5"/>',
+  mail: '<rect x="2" y="4.5" width="20" height="15" rx="2"/><path d="m3 6 9 7 9-7"/>',
+  route: '<path d="m3 5 6-2 6 3 6-2v15l-6 2-6-3-6 2zM9 3v15m6-12v15"/>',
+  checklist: '<rect x="5" y="4.5" width="14" height="17" rx="2"/><rect x="9" y="2.5" width="6" height="4" rx="1" fill="var(--icon-bg, white)"/><path d="M9 11h6m-6 5h4"/>',
+  stars: '<path d="M10 4c1 6 2 7 8 8-6 1-7 2-8 9-1-7-2-8-8-9 6-1 7-2 8-8zm9-2v6m-3-3h6m-3 11v4m-2-2h4"/>',
+  more: '<path stroke-width="3" d="M5 12h.01M12 12h.01M19 12h.01"/>',
+  pin: '<path d="m8 4 12 0m-10 0-1 8-3 3h14l-3-3-1-8m-3 11v6"/>',
+
   dining: '<path d="M4 3v6a3 3 0 0 0 6 0V3M7 3v18M19 3c-3 0-5 6-5 10h5m0-10v18"/>',
   tree: '<path d="M12 2 6 10h3l-5 7h16l-5-7h3zM12 17v5"/>',
   lock: '<rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/>',

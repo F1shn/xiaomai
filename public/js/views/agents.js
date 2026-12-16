@@ -12,12 +12,20 @@ export async function agentsView() {
   const view = document.querySelector('#view');
   view.innerHTML = `<div class="page ai-page">
     <section class="sky-lab">
-      <div><h1>你好，我是校园星！</h1><p>有办事问题，直接问我。也可以在下方选择专项助手。</p>
-        ${questionBox('比如：申请奖学金需要哪些材料？')}</div>${art('orbit')}
+      <div><h1>校园智能问答</h1><p>直接向校园星提问，或选择下方的专项助手。</p>
+        ${questionBox('申请奖学金要准备哪些材料？')}</div>
     </section>
     <div class="section-head"><h2>校园助手</h2><span id="engineChip"></span></div>
-    <div id="agentGrid">${loadingRow('加载智能体…')}</div>
+    <div id="agentGrid">${loadingRow('正在加载助手…')}</div>
   </div>`;
+  const examples = {
+    'study-star': '能用一个例子解释递归是怎么工作的吗？',
+    'campus-star': '宿舍水管漏水，怎么报修和跟进进度？',
+    'code-star': '帮我分析这段 Java 代码的时间复杂度。',
+    'safe-star': '收到要求注销校园贷的短信，该怎么处理？',
+    'career-star': '没有实习经历，简历里该怎么写课程项目？',
+    'scene-star': '如何从一周的用电记录中发现异常？',
+  };
   const grid = view.querySelector('#agentGrid');
 
   get('/chat/status').then((r) => {
@@ -25,7 +33,7 @@ export async function agentsView() {
     if (!chip) return;
     chip.className = `chip ${r.ready ? 'chip--success' : 'chip--warn'}`;
     chip.innerHTML = r.ready
-      ? `${icon('spark', 11)}AI 已接入 · 实时生成`
+      ? `${icon('spark', 11)}AI 实时回答`
       : `${icon('info', 11)}本地知识库模式`;
   }).catch(() => {});
 
@@ -47,7 +55,7 @@ export async function agentsView() {
           <span>${esc(a.track)}</span>
         </div>
       </div>
-      <p>${esc(a.tagline || a.description)}</p>
+      <p>${esc(examples[a.code] || a.tagline || a.description)}</p>
       <div class="agent-card__foot">
         ${(a.skills || []).slice(0, 3).map((s) => `<span class="chip">${esc(s)}</span>`).join('')}
         <span class="agent-card__go">${icon('arrowRight', 13)}</span>
@@ -100,7 +108,7 @@ export async function agentChatView({ params, query }) {
         </div>
         <div class="sess-list" id="sessList"></div>
         <div style="padding:10px;border-top:1px solid var(--border-l1)">
-          <a class="btn btn--sm btn--block btn--ghost" href="#/agents">${icon('grid', 13)}切换智能体</a>
+          <a class="btn btn--sm btn--block btn--ghost" href="#/agents">${icon('grid', 13)}切换助手</a>
         </div>
       </aside>
 
@@ -119,11 +127,11 @@ export async function agentChatView({ params, query }) {
 
         <div class="composer">
           <div class="composer__box">
-            <textarea id="chatInput" rows="1" placeholder="描述你的问题…（Enter 发送，Shift+Enter 换行）"></textarea>
+            <textarea id="chatInput" rows="1" aria-label="向助手提问" placeholder="请输入你的问题…"></textarea>
             <button class="composer__send" id="sendBtn" title="发送">${icon('send', 15)}</button>
           </div>
           <div class="composer__hint">
-            <span>${icon('info', 11)} 答案由大模型基于校脉知识库生成，可能不覆盖最新政策调整</span>
+            <span>${icon('info', 11)} 回答仅供参考，办理要求以承办部门最新通知为准</span>
             <span id="charCount">0 / 2000</span>
           </div>
         </div>

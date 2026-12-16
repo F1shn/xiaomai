@@ -1,3 +1,4 @@
+import { openAnnouncement } from './announcements.js';
 import { art } from './art.js';
 import {
   $, api, get, post, esc, h, icon, navigate, render, route, toast,
@@ -8,25 +9,28 @@ import { state, loadSession, roleLabel, isStaff, refreshNotices } from './store.
 /* ============================================================
    导航定义
    ============================================================ */
-const mainPages = [
-  ['dashboard','首页','首页'], ['hall','办事大厅','办事'], ['market','旧物交易','闲鱼'], ['forum','校园论坛','论坛'], ['campus','校园地图','地图'],
-  ['agents','智能问答','问答'], ['tickets','我的工单','工单'], ['kb','知识库','知识库'],
+const compactNav = matchMedia('(max-width: 960px)');
+const primary = [
+  ['dashboard','首页','首页'], ['hall','办事大厅','办事'], ['agents','智能问答','问答'], ['tickets','我的工单','工单'],
 ];
-const morePages = [['contest','大赛专区'],['about','关于校脉']];
+const campusPages = [['campus','校园地图'],['forum','校园论坛'],['market','旧物交易']];
+const morePages = [['kb','知识库'],['contest','大赛专区'],['about','关于校脉']];
 
 export function renderNav() {
-  const pending = state.stats?.pending || 0;
-  const more = [...morePages];
+  const pending = Number(state.stats?.pending || 0);
+  const main = compactNav.matches ? primary : [...primary, ...campusPages];
+  const more = compactNav.matches ? [...campusPages, ...morePages] : [...morePages];
   if (isStaff()) more.push(['admin','运营后台']);
   const item = ([key,label,short]) => `<a class="nav-item" data-path="/${key}" href="#/${key}">
-    ${art(key === 'agents' ? 'campus-star' : key === 'market' ? 'shelf' : key === 'forum' ? 'cap' : key)}<span>${label}</span><small>${short || label}</small>
-    ${key === 'tickets' && pending ? `<em>${Number(pending)}</em>` : ''}</a>`;
-  $('#nav').innerHTML = mainPages.map(item).join('') + `
-    <details class="nav-more"><summary>更多 ${icon('chevronDown',14)}</summary>
+    ${art(key)}<span>${key === 'tickets' && isStaff() ? '工单中心' : label}</span><small>${short || label}</small>
+    ${key === 'tickets' && pending ? `<em>${pending}</em>` : ''}</a>`;
+  $('#nav').innerHTML = main.map(item).join('') + `
+    <details class="nav-more"><summary>${compactNav.matches ? icon('more',23) : ''}更多 ${compactNav.matches ? '' : icon('chevronDown',14)}</summary>
       <div class="more-list">${more.map(item).join('')}</div>
     </details>`;
   syncNavActive();
 }
+compactNav.addEventListener('change', renderNav);
 
 export function syncNavActive() {
   const base = currentPath().split('?')[0].split('/')[1];
@@ -64,7 +68,7 @@ export function renderTopbar() {
 
 async function showNotices() {
   // 拉取最新交易消息通知
-  await refreshNotices();
+  const [, news] = await Promise.all([refreshNotices(), get('/portal/announcements?size=6').catch(() => null)]);
   const body = h('div', { class: 'notice-list' });
 
   // —— 交易消息（买卖沟通）——
@@ -74,9 +78,9 @@ async function showNotices() {
     <span class="notice-sec__count">${trade.length}</span></div>`;
   if (trade.length) {
     trade.forEach((n) => {
-      const row = h('div', { class: `notice-item ${n.unread ? 'is-unread' : ''}` });
-      const preview = n.last_content || '暂无消息，点进去打个招呼吧';
-      const who = n.mineLast ? '我' : n.partner_name;
+      const row = h('button', { class: `notice-item ${n.unread ? 'is-unread' : ''}` });
+      const preview = n.last_content || '暂无消息';
+
       row.innerHTML = `
         <img class="notice-item__img" src="${esc(n.item_image)}" alt="" />
         <div class="notice-item__main">
@@ -94,28 +98,24 @@ async function showNotices() {
       secTrade.append(row);
     });
   } else {
-    secTrade.append(h('div', { class: 'notice-empty', html: `${icon('chat', 22)}<span>暂无交易消息，去旧物交易逛逛吧</span>` }));
+    secTrade.append(h('div', { class: 'notice-empty', html: `${icon('chat', 22)}<span>暂无交易消息</span>` }));
   }
   body.append(secTrade);
 
-  // —— 系统通知 ——
-  const sysNotices = [
-    { t: '期末考试安排已发布', d: '考试周 1 月 5 日至 16 日，12 月 20 日起可查询考场', tag: '教务' },
-    { t: '冬季宿舍安全大检查', d: '12 月 15 日至 20 日，请提前自查违规电器', tag: '后勤' },
-    { t: '寒假实习双选会报名开启', d: '1 月 8 日举办，62 家企业参会', tag: '就业' },
-  ];
   const secSys = h('div', { class: 'notice-sec' });
-  secSys.innerHTML = `<div class="notice-sec__title">${icon('bell', 14)} 系统通知
-    <span class="notice-sec__count">${sysNotices.length}</span></div>`;
-  sysNotices.forEach((n) => {
-    const row = h('div', { class: 'notice-item' });
-    row.innerHTML = `${icon('bell', 16)}<div class="notice-item__main">
-        <div class="notice-item__top"><b>${esc(n.t)}</b></div>
-        <div class="notice-item__sub">${esc(n.d)}</div>
-      </div><span class="chip chip--outline">${esc(n.tag)}</span>`;
-    row.addEventListener('click', () => { closeModal(); navigate('/kb'); });
+  secSys.innerHTML = `<div class="notice-sec__title">${icon('bell', 16)} 校园公告</div>`;
+  for (const n of news?.announcements || []) {
+    const row = h('button', { class: 'notice-item', onclick: () => {
+      closeModal();
+      openAnnouncement(n.id);
+    }});
+    row.innerHTML = `<span class="notice-item__main">
+        <span class="notice-item__top"><b>${esc(n.title)}</b></span>
+        <span class="notice-item__sub">${esc(n.source)} · ${esc(n.published_at.slice(0,10))}</span>
+      </span>${icon('chevronRight',16)}`;
     secSys.append(row);
-  });
+  }
+  if (!news?.announcements.length) secSys.append(h('p',{text: news ? '暂无公告' : '公告加载失败，请稍后重试'}));
   body.append(secSys);
 
   openModal({
@@ -317,13 +317,13 @@ async function bootstrap() {
   }
 
   document.addEventListener('click', e => {
-    if (!e.target.closest('.nav-more summary')) $('.nav-more').open = false;
+    if (!e.target.closest('.nav-more') || e.target.closest('.more-list a')) $('.nav-more').open = false;
   });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') $('.nav-more').open = false;
   });
   document.addEventListener('submit', e => {
-    if (!e.target.matches('.ask-field')) return;
+    if (!e.target.matches('.sky-lab .ask-field')) return;
     e.preventDefault();
     const input = e.target.querySelector('input');
     if (input.value.trim()) navigate('/agents/campus-star?q=' + encodeURIComponent(input.value.trim()));

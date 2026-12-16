@@ -21,27 +21,29 @@ export async function forumView({ query }) {
   view.innerHTML = `<div class="page forum-page">
     <div class="forum-head">
       <div>
-        <h1>${icon('users', 24)} 校园论坛</h1>
-        <p>分享日常、交流学习、结识同好。发布内容会自动审核，让社区更清爽。</p>
+        <h1>校园论坛</h1>
+        <p>找同伴、聊课程，或分享校园见闻。</p>
       </div>
+      <a class="btn" href="${mine ? '#/forum' : '#/forum?mine=1'}">${icon(mine ? 'users' : 'user',16)}${mine ? '全部动态' : '我的动态'}</a>
     </div>
     <div class="fm-layout">
       <div class="fm-main">
         <div class="fm-composer" id="fmComposer">
           ${avatar(state.user?.name)}
-          <button class="fm-composer__input" id="fmOpenPublish">这一刻，想分享点什么？</button>
+          <button class="fm-composer__input" id="fmOpenPublish">分享近况，或向同学提问…</button>
           <button class="fm-composer__btn" id="fmOpenPublish2" title="发布动态">${icon('edit', 18)}</button>
         </div>
         <div class="fm-topics" id="fmTopics"></div>
         <div id="fmFeed">${loadingRow('正在加载动态…')}</div>
       </div>
       <aside class="fm-side">
+        <a class="fm-campus" href="#/campus"><b>龙湖校区 ${icon('arrowRight',18)}</b><span>查看地图 · 约定见面地点</span></a>
         <div class="fm-side__card">
           <b>${icon('shieldCheck', 15)} 社区公约</b>
-          <p>友善发言、拒绝广告与人身攻击。发布前自动审核，违规内容将被拦截。</p>
+          <p>请友善交流，避免公开学号、手机号等个人信息。发帖前系统会自动检查内容。</p>
         </div>
         <div class="fm-side__card">
-          <b>${icon('spark', 15)} 热门话题</b>
+          <b>${icon('spark', 15)} 常用话题</b>
           <div class="fm-side__tags" id="fmSideTags"></div>
         </div>
       </aside>
@@ -74,24 +76,30 @@ export async function forumView({ query }) {
     });
   }
 
+  let request = 0;
   async function loadFeed() {
+    const version = ++request;
     feed.innerHTML = loadingRow('正在加载动态…');
     try {
       const qs = new URLSearchParams();
       if (activeTopic !== '全部') qs.set('topic', activeTopic);
       if (mine) qs.set('mine', '1');
       const data = await get(`/forum/posts?${qs}`);
+      if (request !== version || !feed.isConnected) return;
       if (Array.isArray(data.topics) && data.topics.length) TOPICS = data.topics;
       renderTopics();
       if (!data.posts.length) {
-        feed.innerHTML = `<div class="empty" style="padding:54px 20px">${icon('users', 40)}
-          <b>${mine ? '你还没有发布动态' : '这里还很安静'}</b>
-          <span>${mine ? '点上面的输入框，分享你的第一条动态' : '成为第一个分享校园生活的人吧'}</span></div>`;
+        feed.innerHTML = `<div class="empty">${icon('chat', 32)}
+          <b>${mine ? '还没有发布过动态' : activeTopic === '全部' ? '暂无校园动态' : '这个话题还没有动态'}</b>
+          <span>可以分享一份复习提纲，或约同学一起运动。</span>
+          <button class="btn btn--primary btn--sm">${icon('edit',16)} 发布动态</button></div>`;
+        feed.querySelector('button').onclick = () => openPublish(activeTopic);
         return;
       }
       feed.innerHTML = data.posts.map(postCard).join('');
       bindCards();
     } catch (e) {
+      if (request !== version) return;
       feed.innerHTML = `<div class="empty">${icon('alert', 32)}<b>加载失败</b><span>${esc(e.message)}</span></div>`;
     }
   }
@@ -218,7 +226,7 @@ export async function forumView({ query }) {
 
   // 发布入口
   const openers = [view.querySelector('#fmOpenPublish'), view.querySelector('#fmOpenPublish2')].filter(Boolean);
-  openers.forEach((b) => b.addEventListener('click', openPublish));
+  openers.forEach((b) => b.addEventListener('click', () => openPublish(activeTopic)));
   try {
     const t = await get('/forum/topics');
     if (Array.isArray(t.topics) && t.topics.length) TOPICS = t.topics;
@@ -255,20 +263,20 @@ function compressImage(file) {
   });
 }
 
-function openPublish() {
+function openPublish(topic) {
   if (!state.user) { toast('请先登录后再发布', 'error'); return navigate('/login'); }
   const photos = [];
   const body = h('div', { class: 'fm-publish' });
   body.innerHTML = `
     <div class="fm-publish__me">${avatar(state.user.name)}<div><b>${esc(state.user.name)}</b>
       <span>公开 · 全校可见</span></div></div>
-    <textarea class="textarea fm-publish__text" name="content" maxlength="2000" placeholder="分享你的校园生活、想法或疑问…（发布前将自动审核）"></textarea>
+    <textarea class="textarea fm-publish__text" name="content" maxlength="2000" placeholder="写下你想讨论的事，或说明活动的时间和地点…"></textarea>
     <div class="fm-publish__topic"><span>话题</span>
-      <select class="select" name="topic">${TOPICS.map((t) => `<option>${esc(t)}</option>`).join('')}</select></div>
+      <select class="select" name="topic">${TOPICS.map((t) => `<option ${topic === t ? "selected" : ""}>${esc(t)}</option>`).join('')}</select></div>
     <div class="fm-publish__photos" id="fmPhotos"></div>
     <label class="fm-publish__upload">${icon('plus', 18)} 添加图片（最多9张）
       <input type="file" accept="image/*" id="fmFile" hidden /></label>
-    <div class="fm-publish__note">${icon('shieldCheck', 14)} 发布前自动检测违规内容，正常动态无需审核即时公开</div>`;
+    <div class="fm-publish__note">${icon('shieldCheck', 14)} 系统会自动检查内容。发布后，其他用户可以看到你的姓名和动态。</div>`;
 
   const photosBox = body.querySelector('#fmPhotos');
   const fileInput = body.querySelector('#fmFile');
@@ -303,7 +311,8 @@ function openPublish() {
           const content = body.querySelector('[name=content]').value.trim();
           const topic = body.querySelector('[name=topic]').value;
           if (!content && !photos.length) return toast('写点什么或添加图片吧', 'error');
-          e.currentTarget.disabled = true;
+          const submitButton = e.currentTarget;
+          submitButton.disabled = true;
           try {
             await post('/forum/posts', { content, topic, images: photos.map((p) => p.url) });
             closeModal();
@@ -312,7 +321,7 @@ function openPublish() {
             setTimeout(() => location.reload(), 120);
           } catch (err) {
             toast(err.message, 'error');
-            e.currentTarget.disabled = false;
+            submitButton.disabled = false;
           }
         },
       }),

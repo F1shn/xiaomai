@@ -3,8 +3,9 @@
 > 郑州升达经贸管理学院信息工程学院 × 中国电信股份有限公司郑州分公司
 > 「电信杯 · TeleAgent 星辰超级智能体大赛」校园星赛道示范作品
 
-校脉把分散在教务、后勤、奖助、网络、就业、保卫六个部门的办事流程收拢成一个入口：
-**21 项服务结构化在线办理 + 6 个真实 AI 智能体 + 龙湖校区矢量导航 + 工单全流程追踪 + 运营数据看板**。
+校脉把教务、后勤、奖助、网络、就业和保卫服务集中在一个入口。首页可以直接搜索事项、编辑常用服务、查看校园公告和办理进度。手机端通过底栏的「更多」进入校园地图、论坛、旧物交易和知识库。
+
+[查看新版界面与素材说明](screenshots/longhu/README.md)
 
 ---
 
@@ -17,19 +18,23 @@
 | Node.js | ≥ 20 | 已在本机 v24.19 验证 |
 | MySQL | 8.0+ | 本机 `D:\mysql\mysql-8.0.28-winx64`，服务名 `MySQL` |
 
-### 2. 三步启动
+### 2. 安装与启动
+
+首次安装时，先把 `.env.example` 复制为 `.env`，配置本机数据库和会话密钥。以下初始化命令只用于**全新的演示数据库**。
 
 ```bash
 cd D:\yujiaqi\myagentsproject\xiaomai
 
-node database/init.js     # ① 建库 + 建表 + 灌数据（含校园 GIS）
-npm install               # ② 安装依赖（仅 express / mysql2）
-npm start                 # ③ 启动
+npm install
+node database/init.js
+node database/forum-migration.js
+node database/market-migration.js
+npm start
 ```
 
 打开 <http://127.0.0.1:5188>
 
-> 首次运行前请先复制 `.env.example` 为 `.env`（Windows：`copy .env.example .env`），并按本机情况修改 `DB_PASSWORD` 和 `SESSION_SECRET`。`.env` 含本机配置，已被 `.gitignore` 排除，不会提交到仓库。
+**已有数据库升级**时，跳过 `init.js`，只运行上面的两个 `migration.js` 脚本补齐社区数据表。新表默认为空。现有的 `npm run db:forum` 和 `npm run db:market` 会执行演示数据脚本，清空相应模块已有记录，请勿用于日常升级。
 
 Windows 用户也可双击 **`启动校脉.bat`**，脚本会检测依赖、启动服务并自动打开浏览器。
 

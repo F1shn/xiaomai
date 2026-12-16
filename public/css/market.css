@@ -1,28 +1,14 @@
 /* ============================================================
-   旧物交易 · 校园闲鱼
+   旧物交易
    ============================================================ */
-.market-page { max-width: 1180px; }
-
-.market-hero {
-  display: flex; align-items: center; justify-content: space-between; gap: 20px;
-  padding: 26px 28px; margin-bottom: 20px; border-radius: 18px;
-  background: linear-gradient(120deg, var(--xm-clay-50), var(--xm-clay-100));
-  border: 1px solid var(--accent-border);
-}
-.market-hero__text h1 {
-  display: flex; align-items: center; gap: 10px;
-  margin: 0 0 8px; font-size: 22px; color: var(--xm-clay-700);
-}
-.market-hero__text p { margin: 0; font-size: 13px; color: var(--label-secondary); }
-
 .market-toolbar { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; }
 .market-toolbar .query-line { flex: 1; }
 .market-toolbar .select { width: 160px; }
 
 .market-cats { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .mk-cat {
-  border: 1px solid var(--accent-border); background: var(--bg-layer-1);
-  color: var(--label-secondary); border-radius: 999px; padding: 6px 15px;
+  border: 1px solid var(--border-l2); background: var(--bg-layer-1);
+  color: var(--label-secondary); border-radius: 8px; padding: 7px 15px;
   font-size: 12.5px; cursor: pointer; transition: all .16s;
 }
 .mk-cat:hover { background: var(--accent-soft); }
@@ -72,7 +58,7 @@
 }
 .chat-row:hover { border-color: var(--accent-border); background: var(--accent-soft); }
 .chat-row__img { width: 54px; height: 54px; border-radius: 9px; object-fit: cover; background: var(--bg-layer-2); }
-.chat-row__main { flex: 1; }
+.chat-row__main { flex: 1; min-width:0; overflow-wrap:anywhere; }
 .chat-row__top { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
 .chat-row__top b { color: var(--label-primary); font-size: 14px; }
 .chat-row__top span { color: #e0563a; font-weight: 700; }
@@ -84,7 +70,7 @@
 .mk-photo { position: relative; width: 74px; height: 74px; border-radius: 9px; overflow: hidden; border: 1px solid var(--bg-active); }
 .mk-photo img { width: 100%; height: 100%; object-fit: cover; }
 .mk-cover { position: absolute; left: 0; bottom: 0; right: 0; text-align: center; font-size: 10px;
-  background: rgba(4,124,108,.85); color: #fff; padding: 2px 0; }
+  background: rgba(26,72,175,.85); color: #fff; padding: 2px 0; }
 .mk-photo__del { position: absolute; right: 2px; top: 2px; width: 20px; height: 20px; border-radius: 50%;
   border: none; background: rgba(0,0,0,.6); color: #fff; display: grid; place-items: center; cursor: pointer; }
 .mk-upload {
@@ -174,7 +160,7 @@
   font: 600 11px/18px Arial, sans-serif; min-width: 18px; padding: 0 5px; text-align: center;
   background: var(--bg-layer-2); color: var(--label-tertiary); border-radius: 9px;
 }
-.notice-item {
+.notice-item { width:100%; text-align:left;
   display: flex; align-items: center; gap: 12px; padding: 11px 13px; margin-bottom: 8px;
   border: 1px solid var(--border-l1); border-radius: 12px; cursor: pointer;
   background: var(--bg-layer-1); transition: background .15s, border-color .15s;
@@ -214,5 +200,19 @@
 
 @media (max-width: 900px) {
   .mk-detail-grid { grid-template-columns: 1fr; gap: 20px; }
-  .market-hero { flex-direction: column; align-items: flex-start; }
+  .market-hero { flex-direction: column; align-items: flex-start; gap:14px; }
+  .market-toolbar .select {width:126px;font-size:13px}
+  .market-hero__actions .btn {padding-inline:14px;min-height:40px;font-size:14px}
+  .market-toolbar{gap:8px}
+  .market-toolbar .query-line{padding-inline:10px;gap:6px}
+  .market-toolbar .input{font-size:13px}
+  .market-cats{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-bottom:4px}
+  .mk-cat{flex:none}
+  .market-tabs{gap:15px}
+  .goods-grid{grid-template-columns:repeat(auto-fill,minmax(min(155px,100%),1fr));gap:12px}
+  .goods-card__body{padding:10px}
+  .goods-card__meta,.goods-card__foot{flex-wrap:wrap}
+  .goods-card__meta span{overflow-wrap:anywhere}
+  .mk-detail-grid>*{min-width:0}
+  .mk-form-row{grid-template-columns:repeat(2,minmax(0,1fr))}
 }

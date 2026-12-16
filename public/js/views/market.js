@@ -8,7 +8,7 @@ const CATEGORIES = ['全部', '教材教辅', '数码电子', '自行车', '生�
 const CONDITIONS = ['全新', '九成新', '八成新', '有使用痕迹'];
 
 const money = (n) => `¥${Number(n || 0).toFixed(2).replace(/\.00$/, '')}`;
-const firstImage = (item) => (item.images && item.images[0]) || '/assets/studio/tickets.svg';
+const firstImage = (item) => (item.images && item.images[0]) || '/assets/item.svg';
 
 /* ============================================================
    商品大厅
@@ -22,8 +22,8 @@ export async function marketView({ query }) {
   view.innerHTML = `<div class="page market-page">
     <div class="market-hero">
       <div class="market-hero__text">
-        <h1>${icon('swap', 26)} 旧物交易 · 校园闲鱼</h1>
-        <p>拍照上传闲置，标个理想价，和买家直接聊。让好物在校园里继续流转。</p>
+        <h1>旧物交易</h1>
+        <p>在站内沟通价格和地点，建议在校内公共场所当面验货。</p>
       </div>
       <div class="market-hero__actions" style="display:flex;gap:10px;align-items:center">
         <button class="btn btn--lg mk-msg-entry" id="mkMsgEntry">
@@ -33,7 +33,7 @@ export async function marketView({ query }) {
       </div>
     </div>
     <div class="market-toolbar">
-      <label class="query-line">${icon('search', 18)}<input id="mkSearch" placeholder="搜索商品，如「高数教材」「台灯」" value="${esc(keyword)}" /></label>
+      <label class="query-line">${icon('search', 18)}<input class="input" id="mkSearch" aria-label="搜索闲置" type="search" placeholder="搜索教材、台灯等闲置物品" value="${esc(keyword)}" /></label>
       <select class="select" id="mkSort">
         <option value="new" ${sort === 'new' ? 'selected' : ''}>最新发布</option>
         <option value="price_asc" ${sort === 'price_asc' ? 'selected' : ''}>价格从低到高</option>
@@ -46,7 +46,7 @@ export async function marketView({ query }) {
     <div class="market-tabs">
       <button class="mk-tab is-on" data-tab="all">全部闲置</button>
       <button class="mk-tab" data-tab="mine">我发布的</button>
-      <button class="mk-tab" data-tab="chats">我的沟通 ${icon('chat', 13)} <span class="mk-tab__badge" id="mkChatBadge" style="display:none">0</span></button>
+      <button class="mk-tab" data-tab="chats">交易消息 ${icon('chat', 13)} <span class="mk-tab__badge" id="mkChatBadge" style="display:none">0</span></button>
     </div>
     <div id="mkContent">${loadingRow('正在加载商品…')}</div>
   </div>`;
@@ -68,7 +68,9 @@ export async function marketView({ query }) {
   }
   syncChatBadge();
 
+  let request = 0;
   async function loadItems() {
+    const version = ++request;
     content.innerHTML = loadingRow('正在加载商品…');
     try {
       const q = new URLSearchParams();
@@ -77,13 +79,14 @@ export async function marketView({ query }) {
       if (sort) q.set('sort', sort);
       if (activeTab === 'mine') q.set('mine', '1');
       const data = await get(`/market/items?${q}`);
+      if (version !== request || !content.isConnected) return;
       if (!data.items.length) {
-        content.innerHTML = `<div class="empty" style="padding:54px 20px">${icon('inbox', 40)}
-          <b>${activeTab === 'mine' ? '你还没有发布商品' : '暂无在售商品'}</b>
-          <span>${activeTab === 'mine' ? '发布一件闲置，让它遇见需要的人' : '换个分类或关键词试试'}</span>
-          ${activeTab === 'mine' ? '<button class="btn btn--primary btn--sm" id="mkEmptyPub">立即发布</button>' : ''}</div>`;
-        const p = content.querySelector('#mkEmptyPub');
-        if (p) p.addEventListener('click', openPublish);
+        const filtered = keyword || category !== '全部';
+        content.innerHTML = `<div class="empty">${icon(filtered ? 'search' : 'package', 34)}
+          <b>${filtered ? '没有匹配的物品' : activeTab === 'mine' ? '还没有发布过闲置' : '暂时没有在售物品'}</b>
+          <span>${filtered ? '换个关键词，或清除筛选条件再看看。' : '拍下物品，写清成色和价格。售价填 0 元即可免费赠送。'}</span>
+          ${filtered ? '<a class="btn btn--sm" href="#/market">清除筛选</a>' : `<button class="btn btn--primary btn--sm" id="mkEmptyPub">${icon('plus', 16)} 发布闲置</button>`}</div>`;
+        content.querySelector('#mkEmptyPub')?.addEventListener('click', openPublish);
         return;
       }
       content.innerHTML = `<div class="goods-grid">${data.items.map((it) => `
@@ -110,21 +113,24 @@ export async function marketView({ query }) {
         el.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
       });
     } catch (e) {
+      if (version !== request) return;
       content.innerHTML = `<div class="empty">${icon('alert', 32)}<b>加载失败</b><span>${esc(e.message)}</span></div>`;
     }
   }
 
   async function loadChats() {
+    const version = ++request;
     content.innerHTML = loadingRow('正在加载沟通…');
     try {
       const data = await get('/market/chats');
+      if (version !== request || !content.isConnected) return;
       if (!data.chats.length) {
         content.innerHTML = `<div class="empty" style="padding:54px 20px">${icon('chat', 40)}<b>还没有沟通记录</b><span>看中商品后点进详情，就能和卖家聊价格、约地点</span></div>`;
         return;
       }
       content.innerHTML = `<div class="chat-list">${data.chats.map((c) => `
         <div class="chat-row ${c.unread ? 'is-unread' : ''}" data-chat="${c.chat_id}" tabindex="0" role="link">
-          <img class="chat-row__img" src="${esc(c.item_images?.[0] || '/assets/studio/tickets.svg')}" alt="" />
+          <img class="chat-row__img" src="${esc(c.item_images?.[0] || '/assets/item.svg')}" alt="" />
           <div class="chat-row__main">
             <div class="chat-row__top"><b>${esc(c.item_title)}</b><span>${money(c.price)}</span></div>
             <div class="chat-row__sub">与${esc(c.partnerView)}沟通 · ${esc(fromNow ? fromNow(c.last_at) : c.last_at)}</div>
@@ -139,6 +145,7 @@ export async function marketView({ query }) {
         el.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
       });
     } catch (e) {
+      if (version !== request) return;
       content.innerHTML = `<div class="empty">${icon('alert', 32)}<b>加载失败</b><span>${esc(e.message)}</span></div>`;
     }
   }
@@ -151,6 +158,7 @@ export async function marketView({ query }) {
     view.querySelector('.market-tabs')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
   const doSearch = debounce((v) => {
+    if (activeTab !== 'all') return;
     keyword = v;
     const qs = new URLSearchParams();
     if (v) qs.set('keyword', v);
@@ -194,6 +202,13 @@ export async function marketView({ query }) {
   view.querySelectorAll('.mk-tab').forEach((btn) => {
     btn.addEventListener('click', () => {
       activeTab = btn.dataset.tab;
+      if (activeTab === 'mine') {
+        keyword = '';
+        category = '全部';
+        view.querySelector('#mkSearch').value = '';
+        view.querySelectorAll('.mk-cat').forEach(b => b.classList.toggle('is-on', b.dataset.cat === category));
+        history.replaceState(null, '', sort === 'new' ? '#/market' : '#/market?sort=' + encodeURIComponent(sort));
+      }
       syncTabs();
       if (activeTab === 'chats') loadChats(); else loadItems();
     });
@@ -302,7 +317,8 @@ function openPublish() {
           if (!title) return toast('请填写商品标题', 'error');
           if (price === '' || Number(price) < 0) return toast('请填写正确的售价', 'error');
           if (!photos.length) return toast('请至少上传一张商品照片', 'error');
-          e.currentTarget.disabled = true;
+          const submitButton = e.currentTarget;
+          submitButton.disabled = true;
           try {
             await post('/market/items', {
               title, price: Number(price), category: val('category'), condition: val('condition'),
@@ -313,7 +329,7 @@ function openPublish() {
             navigate('/market');
           } catch (err) {
             toast(err.message, 'error');
-            e.currentTarget.disabled = false;
+            submitButton.disabled = false;
           }
         },
       }),
@@ -337,7 +353,7 @@ export async function itemDetailView({ params }) {
     return;
   }
   const it = data.item;
-  const imgs = it.images && it.images.length ? it.images : ['/assets/studio/tickets.svg'];
+  const imgs = it.images && it.images.length ? it.images : ['/assets/item.svg'];
 
   view.innerHTML = `<div class="page market-detail">
     <a class="mk-back" href="#/market">${icon('chevronRight', 14)} 返回商品大厅</a>
@@ -414,7 +430,7 @@ export async function chatView({ params }) {
     <a class="mk-back" href="#/market">${icon('chevronRight', 14)} 返回商品大厅</a>
     <div class="mk-chat">
       <div class="mk-chat__head">
-        <img src="${esc((item?.images || [])[0] || '/assets/studio/tickets.svg')}" alt="" />
+        <img src="${esc((item?.images || [])[0] || '/assets/item.svg')}" alt="" />
         <div><b>${esc(item?.title || '商品沟通')}</b><span>${item ? money(item.price) : ''} · ${icon('shieldCheck', 12)} 议价与约地点请在此沟通</span></div>
       </div>
       <div class="mk-chat__body" id="mkMsgs"></div>

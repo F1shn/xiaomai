@@ -197,7 +197,7 @@ router.get('/notifications', requireAuth, async (req, res, next) => {
       [uid, uid, uid, uid, uid]);
     const notices = rows.map((r) => ({
       chat_id: r.chat_id, item_id: r.item_id, item_title: r.item_title,
-      item_image: parseArr(r.item_images)[0] || '/assets/studio/tickets.svg',
+      item_image: parseArr(r.item_images)[0] || '/assets/item.svg',
       price: Number(r.price), partner_name: r.partner_name, partner_view: r.partner_view,
       last_at: r.last_at, last_content: r.last_content || '',
       mineLast: Number(r.last_sender) === Number(uid),
